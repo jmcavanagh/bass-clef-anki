@@ -1,0 +1,66 @@
+{{FrontSide}}
+
+<hr id="answer">
+
+<div class="answer-section" id="answerSection"></div>
+
+<script>
+(function() {
+    try {
+        var NOTE_NAME = "{{NoteName}}";
+        var NOTE_NUMBER = parseInt("{{NoteNumber}}");
+        
+        var selectedKey = null;
+        
+        // Get selection from window variable (this is what works in Anki!)
+        if (typeof window.userSelectedNote !== 'undefined') {
+            selectedKey = window.userSelectedNote;
+        }
+        
+        var answerSection = document.getElementById('answerSection');
+        
+        if (!answerSection) {
+            alert('ERROR: answerSection not found!');
+            return;
+        }
+        
+        var correctKey = document.querySelector('[data-note="' + NOTE_NUMBER + '"]');
+        var selectedKeyElement = selectedKey ? document.querySelector('[data-note="' + selectedKey + '"]') : null;
+        
+        var resultDiv = document.createElement('div');
+        
+        if (selectedKey === NOTE_NUMBER) {
+            // Correct answer
+            resultDiv.innerHTML = '<div class="correct-text">✓ Correct! That\'s ' + NOTE_NAME + '</div>';
+            if (correctKey) {
+                correctKey.classList.remove('selected');
+                correctKey.classList.add('correct');
+            }
+        } else {
+            // Incorrect answer
+            if (selectedKey === null || isNaN(selectedKey)) {
+                resultDiv.innerHTML = '<div class="incorrect-text">You didn\'t select a key. The correct note is ' + NOTE_NAME + '</div>';
+            } else {
+                resultDiv.innerHTML = '<div class="incorrect-text">✗ Incorrect. The correct note is ' + NOTE_NAME + '</div>';
+            }
+            
+            // Highlight the wrong key in red
+            if (selectedKey !== null && !isNaN(selectedKey) && selectedKeyElement) {
+                selectedKeyElement.classList.remove('selected');
+                selectedKeyElement.classList.add('wrong');
+            }
+            
+            // Highlight the correct key in green
+            if (correctKey) {
+                correctKey.classList.add('correct');
+            }
+        }
+        
+        answerSection.appendChild(resultDiv);
+        
+    } catch(e) {
+        alert('JavaScript Error: ' + e.message);
+    }
+})();
+</script>
+

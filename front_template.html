@@ -1,0 +1,198 @@
+<div class="card-container">
+    <div class="instructions">Click on the piano key that matches the note shown below:</div>
+    
+    <!-- Bass Clef Staff -->
+    <div class="staff-container">
+        <svg class="staff" id="bassClefStaff" viewBox="0 0 400 200">
+            <!-- Staff lines -->
+            <line x1="50" y1="60" x2="350" y2="60" stroke="black" stroke-width="1"/>
+            <line x1="50" y1="75" x2="350" y2="75" stroke="black" stroke-width="1"/>
+            <line x1="50" y1="90" x2="350" y2="90" stroke="black" stroke-width="1"/>
+            <line x1="50" y1="105" x2="350" y2="105" stroke="black" stroke-width="1"/>
+            <line x1="50" y1="120" x2="350" y2="120" stroke="black" stroke-width="1"/>
+            
+            <!-- Bass Clef Symbol -->
+            <text x="70" y="115" font-size="60" font-family="serif">𝄢</text>
+        </svg>
+    </div>
+
+    <!-- Piano Keyboard -->
+    <div class="piano-container">
+        <div class="piano" id="piano"></div>
+    </div>
+</div>
+
+<script>
+var NOTE_NAME = "{{NoteName}}";
+var NOTE_NUMBER = parseInt("{{NoteNumber}}");
+var STAFF_POSITION = parseFloat("{{StaffPosition}}");
+var KEY_SHARPS = parseInt("{{KeySharps}}");
+var KEY_FLATS = parseInt("{{KeyFlats}}");
+
+var START_NOTE = 36; // C2
+var END_NOTE = 71;   // B4
+
+var whiteKeyNotes = [0, 2, 4, 5, 7, 9, 11];
+var blackKeyPositions = [1, 3, 6, 8, 10];
+
+var selectedKey = null;
+
+(function() {
+
+    function generatePiano() {
+        var piano = document.getElementById('piano');
+        
+        // Don't regenerate if piano already has keys (we're on back side)
+        if (piano.children.length > 0) {
+            return;
+        }
+        
+        piano.innerHTML = '';
+        
+        var whiteKeyIndex = 0;
+        
+        for (var note = START_NOTE; note <= END_NOTE; note++) {
+            var noteInOctave = note % 12;
+            if (whiteKeyNotes.indexOf(noteInOctave) !== -1) {
+                var key = document.createElement('div');
+                key.className = 'white-key';
+                key.setAttribute('data-note', note);
+                key.style.left = (whiteKeyIndex * 31) + 'px';
+                key.onclick = (function(n) {
+                    return function() { selectKey(n); };
+                })(note);
+                piano.appendChild(key);
+                whiteKeyIndex++;
+            }
+        }
+        
+        whiteKeyIndex = 0;
+        for (var note = START_NOTE; note <= END_NOTE; note++) {
+            var noteInOctave = note % 12;
+            if (whiteKeyNotes.indexOf(noteInOctave) !== -1) {
+                whiteKeyIndex++;
+                
+                var nextNote = note + 1;
+                var nextNoteInOctave = nextNote % 12;
+                if (nextNote <= END_NOTE && blackKeyPositions.indexOf(nextNoteInOctave) !== -1) {
+                    var blackKey = document.createElement('div');
+                    blackKey.className = 'black-key';
+                    blackKey.setAttribute('data-note', nextNote);
+                    blackKey.style.left = (whiteKeyIndex * 31 - 10) + 'px';
+                    blackKey.onclick = (function(n) {
+                        return function() { selectKey(n); };
+                    })(nextNote);
+                    piano.appendChild(blackKey);
+                }
+            }
+        }
+        
+        piano.style.width = (whiteKeyIndex * 31) + 'px';
+    }
+
+    function drawKeySignature() {
+        var svg = document.getElementById('bassClefStaff');
+        
+        // Bass clef sharp positions (order: F, C, G, D, A, E, B)
+        var sharpPositions = [75, 97.5, 120, 90, 112.5, 82.5, 105];
+        
+        // Bass clef flat positions (order: B, E, A, D, G, C, F)
+        var flatPositions = [105, 82.5, 112.5, 90, 120, 97.5, 75];
+        
+        var startX = 115;  // Start after bass clef symbol
+        var spacing = 12;  // Space between symbols
+        
+        if (KEY_SHARPS > 0) {
+            for (var i = 0; i < KEY_SHARPS; i++) {
+                var sharp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                sharp.setAttribute('x', startX + (i * spacing));
+                sharp.setAttribute('y', sharpPositions[i] + 5);
+                sharp.setAttribute('font-size', '20');
+                sharp.setAttribute('font-family', 'serif');
+                sharp.textContent = '♯';
+                svg.appendChild(sharp);
+            }
+        }
+        
+        if (KEY_FLATS > 0) {
+            for (var i = 0; i < KEY_FLATS; i++) {
+                var flat = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                flat.setAttribute('x', startX + (i * spacing));
+                flat.setAttribute('y', flatPositions[i] + 5);
+                flat.setAttribute('font-size', '20');
+                flat.setAttribute('font-family', 'serif');
+                flat.textContent = '♭';
+                svg.appendChild(flat);
+            }
+        }
+    }
+
+    function drawNote() {
+        var svg = document.getElementById('bassClefStaff');
+        var noteGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        
+        var noteX = 200;
+        var noteY = STAFF_POSITION;
+        
+        // Draw ledger lines if needed
+        if (noteY < 60) {
+            for (var y = 45; y >= noteY; y -= 15) {
+                var ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                ledger.setAttribute('x1', noteX - 15);
+                ledger.setAttribute('y1', y);
+                ledger.setAttribute('x2', noteX + 15);
+                ledger.setAttribute('y2', y);
+                ledger.setAttribute('stroke', 'black');
+                ledger.setAttribute('stroke-width', '1');
+                noteGroup.appendChild(ledger);
+            }
+        } else if (noteY > 120) {
+            for (var y = 135; y <= noteY; y += 15) {
+                var ledger = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                ledger.setAttribute('x1', noteX - 15);
+                ledger.setAttribute('y1', y);
+                ledger.setAttribute('x2', noteX + 15);
+                ledger.setAttribute('y2', y);
+                ledger.setAttribute('stroke', 'black');
+                ledger.setAttribute('stroke-width', '1');
+                noteGroup.appendChild(ledger);
+            }
+        }
+        
+        // Draw note head (no individual accidentals - they're in the key signature)
+        var noteHead = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        noteHead.setAttribute('cx', noteX);
+        noteHead.setAttribute('cy', noteY);
+        noteHead.setAttribute('rx', '10');
+        noteHead.setAttribute('ry', '7');
+        noteHead.setAttribute('fill', 'black');
+        noteGroup.appendChild(noteHead);
+        
+        svg.appendChild(noteGroup);
+    }
+
+    function selectKey(noteNumber) {
+        if (selectedKey !== null) {
+            var prevKey = document.querySelector('[data-note="' + selectedKey + '"]');
+            if (prevKey) {
+                prevKey.classList.remove('selected');
+            }
+        }
+        
+        selectedKey = noteNumber;
+        var key = document.querySelector('[data-note="' + noteNumber + '"]');
+        if (key) {
+            key.classList.add('selected');
+        }
+        
+        // Store selection in window variable (persists when Anki shows back side)
+        window.userSelectedNote = noteNumber;
+    }
+
+    // Always run generation (but generatePiano checks if already exists)
+    generatePiano();
+    drawKeySignature();
+    drawNote();
+})();
+</script>
+
