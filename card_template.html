@@ -129,6 +129,27 @@
     <div class="card-container">
         <div class="instructions">Click on the piano key that matches the note shown below:</div>
         
+        <!-- Interactive Controls for Testing -->
+        <div class="controls" style="margin: 20px 0; padding: 15px; background: #f0f0f0; border-radius: 5px;">
+            <label style="margin-right: 15px;">
+                Note: 
+                <select id="noteSelect" style="padding: 5px; font-size: 14px; margin-left: 5px;">
+                    <!-- Will be populated by JavaScript -->
+                </select>
+            </label>
+            <label style="margin-right: 15px;">
+                Key: 
+                <select id="keySelect" style="padding: 5px; font-size: 14px; margin-left: 5px;">
+                    <option value="C">C Major</option>
+                    <option value="G">G Major (1♯)</option>
+                    <option value="F">F Major (1♭)</option>
+                </select>
+            </label>
+            <button onclick="updateCard()" style="padding: 5px 15px; font-size: 14px; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">
+                Update Card
+            </button>
+        </div>
+        
         <!-- Bass Clef Staff -->
         <div class="staff-container">
             <svg class="staff" id="bassClefStaff" viewBox="0 0 400 200">
@@ -163,11 +184,12 @@
     </div>
 
     <script>
-        // For testing - replace with Anki field placeholders in actual templates
+        // Global variables
         var NOTE_NAME = "F2";
         var NOTE_NUMBER = 41;
         var STAFF_POSITION = 127.5;
-        var HAS_ACCIDENTAL = "none";
+        var KEY_SHARPS = 0;
+        var KEY_FLATS = 0;
         
         var START_NOTE = 36; // C2
         var END_NOTE = 71;   // B4
@@ -177,6 +199,23 @@
         
         var selectedKey = null;
         var isAnswerShown = false;
+        
+        // All natural notes from E2 to G4 with their MIDI numbers and staff positions
+        var allNotes = {
+            'E2': {midi: 40, pos: 135.0}, 'F2': {midi: 41, pos: 127.5}, 'G2': {midi: 43, pos: 120.0},
+            'A2': {midi: 45, pos: 112.5}, 'B2': {midi: 47, pos: 105.0}, 'C3': {midi: 48, pos: 97.5},
+            'D3': {midi: 50, pos: 90.0}, 'E3': {midi: 52, pos: 82.5}, 'F3': {midi: 53, pos: 75.0},
+            'G3': {midi: 55, pos: 67.5}, 'A3': {midi: 57, pos: 60.0}, 'B3': {midi: 59, pos: 52.5},
+            'C4': {midi: 60, pos: 45.0}, 'D4': {midi: 62, pos: 37.5}, 'E4': {midi: 64, pos: 30.0},
+            'F4': {midi: 65, pos: 22.5}, 'G4': {midi: 67, pos: 15.0}
+        };
+        
+        // Key signature alterations
+        var keyAlterations = {
+            'C': {},
+            'G': {'F': 1},  // F becomes F#
+            'F': {'B': -1}  // B becomes Bb
+        };
 
         function generatePiano() {
             var piano = document.getElementById('piano');
@@ -257,24 +296,7 @@
                 }
             }
             
-            // Draw accidental if needed
-            if (HAS_ACCIDENTAL === "sharp") {
-                var sharp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                sharp.setAttribute('x', noteX - 25);
-                sharp.setAttribute('y', noteY + 5);
-                sharp.setAttribute('font-size', '20');
-                sharp.textContent = '♯';
-                noteGroup.appendChild(sharp);
-            } else if (HAS_ACCIDENTAL === "flat") {
-                var flat = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                flat.setAttribute('x', noteX - 25);
-                flat.setAttribute('y', noteY + 5);
-                flat.setAttribute('font-size', '20');
-                flat.textContent = '♭';
-                noteGroup.appendChild(flat);
-            }
-            
-            // Draw note head (filled circle)
+            // Draw note head (filled circle) - no individual accidentals, they're in the key signature
             var noteHead = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
             noteHead.setAttribute('cx', noteX);
             noteHead.setAttribute('cy', noteY);
@@ -333,9 +355,108 @@
             }
         }
 
+        // Populate note dropdown
+        function populateNoteSelect() {
+            var select = document.getElementById('noteSelect');
+            for (var noteName in allNotes) {
+                var option = document.createElement('option');
+                option.value = noteName;
+                option.textContent = noteName;
+                select.appendChild(option);
+            }
+            // Set default to F2
+            select.value = 'F2';
+        }
+        
+        // Update card based on dropdown selections
+        function updateCard() {
+            isAnswerShown = false;
+            selectedKey = null;
+            
+            // Get selections
+            var noteSelect = document.getElementById('noteSelect');
+            var keySelect = document.getElementById('keySelect');
+            var selectedNote = noteSelect.value;
+            var selectedKeySignature = keySelect.value;
+            
+            // Get note info
+            var noteInfo = allNotes[selectedNote];
+            NOTE_NAME = selectedNote;
+            STAFF_POSITION = noteInfo.pos;
+            
+            // Apply key signature alterations
+            var noteLetter = selectedNote[0];
+            var baseMidi = noteInfo.midi;
+            var alterations = keyAlterations[selectedKeySignature];
+            
+            if (alterations[noteLetter]) {
+                NOTE_NUMBER = baseMidi + alterations[noteLetter];
+            } else {
+                NOTE_NUMBER = baseMidi;
+            }
+            
+            // Set key signature
+            KEY_SHARPS = (selectedKeySignature === 'G') ? 1 : 0;
+            KEY_FLATS = (selectedKeySignature === 'F') ? 1 : 0;
+            
+            // Clear answer section
+            document.getElementById('answerSection').innerHTML = '';
+            
+            // Clear and redraw staff
+            var svg = document.getElementById('bassClefStaff');
+            // Remove all children except staff lines and bass clef symbol
+            while (svg.childNodes.length > 6) {
+                svg.removeChild(svg.lastChild);
+            }
+            
+            // Clear and redraw piano (it checks if already exists)
+            var piano = document.getElementById('piano');
+            piano.innerHTML = '';
+            
+            // Redraw everything
+            generatePiano();
+            drawKeySignature();
+            drawNote();
+        }
+        
+        // Add drawKeySignature function (similar to front_template.html)
+        function drawKeySignature() {
+            var svg = document.getElementById('bassClefStaff');
+            
+            var sharpPositions = [75, 97.5, 120, 90, 112.5, 82.5, 105];
+            var flatPositions = [105, 82.5, 112.5, 90, 120, 97.5, 75];
+            
+            var startX = 115;
+            var spacing = 12;
+            
+            if (KEY_SHARPS > 0) {
+                for (var i = 0; i < KEY_SHARPS; i++) {
+                    var sharp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    sharp.setAttribute('x', startX + (i * spacing));
+                    sharp.setAttribute('y', sharpPositions[i] + 5);
+                    sharp.setAttribute('font-size', '20');
+                    sharp.setAttribute('font-family', 'serif');
+                    sharp.textContent = '♯';
+                    svg.appendChild(sharp);
+                }
+            }
+            
+            if (KEY_FLATS > 0) {
+                for (var i = 0; i < KEY_FLATS; i++) {
+                    var flat = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    flat.setAttribute('x', startX + (i * spacing));
+                    flat.setAttribute('y', flatPositions[i] + 5);
+                    flat.setAttribute('font-size', '20');
+                    flat.setAttribute('font-family', 'serif');
+                    flat.textContent = '♭';
+                    svg.appendChild(flat);
+                }
+            }
+        }
+        
         // Initialize on page load
-        generatePiano();
-        drawNote();
+        populateNoteSelect();
+        updateCard();
     </script>
 </body>
 </html>

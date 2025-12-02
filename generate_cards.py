@@ -27,8 +27,8 @@ def get_staff_position(note_name, midi_number):
     # Staff lines: A3=60, F3=75, D3=90, B2=105, G2=120
     # Spaces and ledger lines follow 7.5px increments
     note_positions = {
-        'G4': 26.25, 'F4': 33.75, 'E4': 41.25, 'D4': 48.75,
-        'C4': 56.25, 'B3': 63.75, 
+        'G4': 15.0, 'F4': 22.5, 'E4': 30.0, 'D4': 37.5,
+        'C4': 45.0, 'B3': 52.5, 
         'A3': 60.0,   # Top line
         'G3': 67.5,   # Space
         'F3': 75.0,   # 2nd line
