@@ -142,7 +142,11 @@
                 <select id="keySelect" style="padding: 5px; font-size: 14px; margin-left: 5px;">
                     <option value="C">C Major</option>
                     <option value="G">G Major (1♯)</option>
+                    <option value="D">D Major (2♯)</option>
+                    <option value="A">A Major (3♯)</option>
                     <option value="F">F Major (1♭)</option>
+                    <option value="Bb">B♭ Major (2♭)</option>
+                    <option value="Eb">E♭ Major (3♭)</option>
                 </select>
             </label>
             <button onclick="updateCard()" style="padding: 5px 15px; font-size: 14px; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">
@@ -213,8 +217,22 @@
         // Key signature alterations
         var keyAlterations = {
             'C': {},
-            'G': {'F': 1},  // F becomes F#
-            'F': {'B': -1}  // B becomes Bb
+            'G': {'F': 1},                    // F#
+            'D': {'F': 1, 'C': 1},            // F#, C#
+            'A': {'F': 1, 'C': 1, 'G': 1},    // F#, C#, G#
+            'F': {'B': -1},                    // Bb
+            'Bb': {'B': -1, 'E': -1},          // Bb, Eb
+            'Eb': {'B': -1, 'E': -1, 'A': -1}  // Bb, Eb, Ab
+        };
+        
+        var keySharpsFlats = {
+            'C': {sharps: 0, flats: 0},
+            'G': {sharps: 1, flats: 0},
+            'D': {sharps: 2, flats: 0},
+            'A': {sharps: 3, flats: 0},
+            'F': {sharps: 0, flats: 1},
+            'Bb': {sharps: 0, flats: 2},
+            'Eb': {sharps: 0, flats: 3}
         };
 
         function generatePiano() {
@@ -396,8 +414,9 @@
             }
             
             // Set key signature
-            KEY_SHARPS = (selectedKeySignature === 'G') ? 1 : 0;
-            KEY_FLATS = (selectedKeySignature === 'F') ? 1 : 0;
+            var keyInfo = keySharpsFlats[selectedKeySignature];
+            KEY_SHARPS = keyInfo.sharps;
+            KEY_FLATS = keyInfo.flats;
             
             // Clear answer section
             document.getElementById('answerSection').innerHTML = '';

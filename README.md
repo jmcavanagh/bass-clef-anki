@@ -5,8 +5,10 @@ An interactive Anki deck for learning bass clef notes with a clickable piano key
 ## Features
 
 - All natural bass clef notes (E2 to G4) 
-- Three key signatures: C Major, G Major (1♯), F Major (1♭)
-- 51 total cards (17 notes × 3 keys)
+- Seven key signatures:
+  - **Sharps**: C Major, G Major (1♯), D Major (2♯), A Major (3♯)
+  - **Flats**: F Major (1♭), B♭ Major (2♭), E♭ Major (3♭)
+- 119 total cards (17 notes × 7 keys)
 - 3-octave interactive piano keyboard
 - Visual feedback showing correct/incorrect answers
 - Proper key signature display on staff
@@ -62,7 +64,7 @@ An interactive Anki deck for learning bass clef notes with a clickable piano key
 
 ### 5. Start Practicing!
 
-You should now have 51 cards imported. Each card will show:
+You should now have 119 cards imported. Each card will show:
 - A bass clef staff with key signature (sharps or flats)
 - A note on the staff
 - A 3-octave piano keyboard
@@ -77,7 +79,7 @@ You should now have 51 cards imported. Each card will show:
 
 ## Files
 
-- `bass_clef_cards.csv` - All 51 note cards (natural notes in 3 keys)
+- `bass_clef_cards.csv` - All 119 note cards (natural notes in 7 keys)
 - `front_template.html` - Front of card template (question side)
 - `back_template.html` - Back of card template (answer side)
 - `styling.css` - CSS styling for the cards
@@ -89,19 +91,20 @@ You should now have 51 cards imported. Each card will show:
 - The deck includes only natural notes (C, D, E, F, G, A, B) - no accidentals
 - Key signatures are drawn in standard positions on the bass clef staff
 - Staff positions are calculated automatically based on MIDI note numbers
-- Default includes C Major (0♯0♭), G Major (1♯), and F Major (1♭)
-- You can add more key signatures by editing `generate_cards.py` and re-running it
+- Includes keys up to 3 sharps and 3 flats
+- You can add more key signatures (up to 7♯/7♭) by editing `generate_cards.py` and re-running it
 
 ## Customization
 
-### To add more key signatures:
+### To add more key signatures (4-7 sharps/flats):
 1. Edit `generate_cards.py` and add entries to `KEY_SIGNATURES` dictionary:
 ```python
-KEY_SIGNATURES = {
-    'C_major': {'sharps': 0, 'flats': 0, 'name': 'C Major'},
-    'G_major': {'sharps': 1, 'flats': 0, 'name': 'G Major'},
-    'F_major': {'sharps': 0, 'flats': 1, 'name': 'F Major'},
-    'D_major': {'sharps': 2, 'flats': 0, 'name': 'D Major'},  # Add this!
+# Example: Adding E Major (4 sharps)
+'E_major': {
+    'sharps': 4, 
+    'flats': 0, 
+    'name': 'E Major',
+    'alterations': {'F': 1, 'C': 1, 'G': 1, 'D': 1}  # F#, C#, G#, D#
 }
 ```
 2. Run the script: `python3 generate_cards.py`

@@ -67,13 +67,37 @@ KEY_SIGNATURES = {
         'sharps': 1, 
         'flats': 0, 
         'name': 'G Major',
-        'alterations': {'F': 1}  # F is raised by 1 semitone (F#)
+        'alterations': {'F': 1}  # F#
+    },
+    'D_major': {
+        'sharps': 2, 
+        'flats': 0, 
+        'name': 'D Major',
+        'alterations': {'F': 1, 'C': 1}  # F#, C#
+    },
+    'A_major': {
+        'sharps': 3, 
+        'flats': 0, 
+        'name': 'A Major',
+        'alterations': {'F': 1, 'C': 1, 'G': 1}  # F#, C#, G#
     },
     'F_major': {
         'sharps': 0, 
         'flats': 1, 
         'name': 'F Major',
-        'alterations': {'B': -1}  # B is lowered by 1 semitone (Bb)
+        'alterations': {'B': -1}  # Bb
+    },
+    'Bb_major': {
+        'sharps': 0, 
+        'flats': 2, 
+        'name': 'Bb Major',
+        'alterations': {'B': -1, 'E': -1}  # Bb, Eb
+    },
+    'Eb_major': {
+        'sharps': 0, 
+        'flats': 3, 
+        'name': 'Eb Major',
+        'alterations': {'B': -1, 'E': -1, 'A': -1}  # Bb, Eb, Ab
     },
 }
 
